@@ -17,11 +17,16 @@ Your node is now operational and you may attach to it with `geth attach new-node
 2. Retrieve current chains `genesis.json` and `static-nodes.json`. `static-nodes.json` should be placed into new nodes data dir
 3. Initialize new node with `geth --datadir new-node-2 init genesis.json`
 4. Edit `static-nodes.json` and add new entry for the new node you are configuring (should be last)
-5. Start your node and send into background with `PRIVATE_CONFIG=ignore nohup geth --datadir new-node-2 --nodiscover --verbosity 5 --networkid 31337 --raft --raftport 50005 --rpc --rpcaddr 0.0.0.0 --rpcport 22005 --rpcapi admin,db,eth,debug,miner,net,shh,txpool,personal,web3,quorum,raft --emitcheckpoints --port 21005 2>>node.log &`
-6. Connect to an already running node of the chain and execute `raft.addPeer('enode://new-nodes-enode-address-from-step-6-of-the-above@127.0.0.1:21005?discport=0&raftport=50005')`
+5. Connect to an already running node of the chain and execute `raft.addPeer('enode://new-nodes-enode-address-from-step-6-of-the-above@127.0.0.1:21001?discport=0&raftport=50001')`
+6. Start your node and send into background with `PRIVATE_CONFIG=ignore nohup geth --datadir new-node-2 --nodiscover --verbosity 5 --networkid 31337 --raft --raftport 50001 --raftjoinexisting RAFT_ID --rpc --rpcaddr 0.0.0.0 --rpcport 22001 --rpcapi admin,db,eth,debug,miner,net,shh,txpool,personal,web3,quorum,raft --emitcheckpoints --port 21001 2>>node.log &`, where RAFT_ID is the response of the `raft.addPeer()` command in step 5.
 7. Optional: share new `static-nodes.json` with all other chain participants
 
 Your additional node is now operational and is part of the same chain as the previously set up node.
+
+### Removing node
+1. Connect to an already running node of the chain and execute `raft.cluster` and get the RAFT_ID corresponding to the node that needs to be removed
+2. Run `raft.removePeer(RAFT_ID)` 
+3. Stop the `geth` process corresponding to the node that was removed.
 
 
 
@@ -42,6 +47,8 @@ Your node is now operational and you may attach to it with `geth attach data/get
 
 Please note that istanbul-tools may be used to generate X number of nodes, more information is available in the [docs](https://github.com/jpmorganchase/istanbul-tools).
 
+### Adding additional validator
+1. 
 
 ## Quorum with Clique consensus
 
